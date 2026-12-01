@@ -7,7 +7,7 @@
   <title>Portfolio Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=5">
+  <link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body>
   <div class="app">
@@ -114,8 +114,12 @@
         <!-- PROJECTS -->
         <section data-panel="projects" class="panel">
           <div class="panel-head">
-            <div><h1>Projects</h1><p>Turn on <b>Featured</b> to show a project as a big case study in "Company projects". Change the order with ↑ ↓.</p></div>
+            <div><h1>Projects</h1><p>Each project appears under its <b>category</b> in the Work section. Turn on <b>Featured</b> to show it as a big case study. Change the order with ↑ ↓.</p></div>
             <button class="btn primary" id="addProject">＋ New project</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Work categories <small class="muted" style="font-weight:400">shown in this order on the site</small></h3><button class="btn sm" data-add="workCategories">＋ Add category</button></div>
+            <div class="rows" data-list="workCategories"></div>
           </div>
           <div class="toolbar">
             <input type="search" id="projSearch" placeholder="Search projects…">
@@ -132,7 +136,7 @@
 
         <!-- EXPERIENCE -->
         <section data-panel="experience" class="panel">
-          <div class="panel-head"><div><h1>Work experience</h1><p>Formal jobs and internships only — top item shows first. Freelance and personal projects are added under <b>Projects</b> (choose “Show in Experience section”).</p></div><button class="btn primary" data-add="experience">＋ Add job</button></div>
+          <div class="panel-head"><div><h1>Work experience</h1><p>Your timeline: jobs, internships and freelance work. The top item shows first. Individual projects are managed under <b>Projects</b>.</p></div><button class="btn primary" data-add="experience">＋ Add entry</button></div>
           <div class="card"><div class="rows" data-list="experience"></div></div>
         </section>
 
@@ -221,16 +225,9 @@
       <div class="img-field" data-image="__proj.image" data-label="Screenshot / cover image"></div>
       <div class="form-grid">
         <label class="full">Title *<input name="title" required></label>
-        <label>Category<input name="category" list="catList" placeholder="Company, Client, My Product…"><datalist id="catList"></datalist></label>
+        <label>Category<select name="category" id="catSelect"></select></label>
         <label class="toggle-row">Featured case study<input type="checkbox" name="featured"><span class="switch"></span></label>
-        <label class="full">Show in Experience section
-          <select name="section">
-            <option value="">No — show in the projects grid</option>
-            <option value="freelance">Freelance client projects</option>
-            <option value="personal">Personal projects</option>
-          </select>
-        </label>
-        <label class="full">Short summary <small>one line, used on Experience cards</small><input name="summary" maxlength="140"></label>
+        <label class="full">Short summary <small>one line, shown on project cards</small><input name="summary" maxlength="140"></label>
         <label>Client / company<input name="client"></label>
         <label>Your role<input name="role" placeholder="Full-stack development"></label>
         <label class="full">Description<textarea name="description" rows="4"></textarea></label>
@@ -246,6 +243,6 @@
   </aside>
 
   <div class="toasts" id="toasts"></div>
-  <script src="admin.js?v=5"></script>
+  <script src="admin.js?v=8"></script>
 </body>
 </html>

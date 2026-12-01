@@ -213,3 +213,7 @@ body.drawer-open .drawer-bg { opacity: 1; pointer-events: auto; }
   .toolbar select { width: 100%; }
   .status span { display: none; }
 }
+
+/* work categories */
+.row-workCategories { grid-template-columns: minmax(160px, 1fr) 2fr auto; }
+@media (max-width: 900px) { .row-workCategories { grid-template-columns: 1fr; } .row-workCategories .acts { justify-content: flex-end; } }

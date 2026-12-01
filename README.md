@@ -10,8 +10,8 @@ Changes made in the admin panel are committed straight to this GitHub repo, and 
 
 **Portfolio site**
 - Premium dark design with a single accent colour (changeable from the admin panel)
-- Featured **company case studies** in browser-style frames, plus a filterable project grid
-- Professional experience in three clear categories: work-experience timeline, freelance client project cards, personal project cards
+- Work grouped by type, **Websites**, **Digital & Content Marketing** and **Trading & Fintech**, with a sticky category bar; featured projects shown as case studies in browser-style frames
+- Professional experience timeline (freelance work, jobs, internship)
 - Skills grouped into cards (technical, financial-market knowledge, leadership & operations), each with an optional honesty note
 - Direct WhatsApp contact: hero button, contact button and a floating chat button (`wa.me` link)
 - Smooth animations: intro loader, line-by-line text reveals, scroll reveals, word-by-word "about" highlight, typing focus areas, animated counters
@@ -21,7 +21,8 @@ Changes made in the admin panel are committed straight to this GitHub repo, and 
 
 **Admin panel (`/admin`)**
 - Dashboard with counts and quick actions
-- **Projects:** add, edit, delete, reorder, mark as *featured*, search and filter, upload a screenshot
+- **Projects:** add, edit, delete, reorder, mark as *featured*, choose a work category, search and filter, upload a screenshot
+- **Work categories:** add, rename and reorder the categories shown on the site
 - **Profile:** name, headline, typing roles, about text, photos, location, email, WhatsApp, résumé link, stats
 - **Skill groups, experience (multi-line bullets), social links:** add/edit/reorder/delete
 - **Gallery:** multi-photo upload (auto-resized in the browser) with captions

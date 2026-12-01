@@ -100,7 +100,7 @@
     {
       "id": "unico",
       "title": "UNICO International",
-      "category": "Company",
+      "category": "Websites",
       "featured": true,
       "client": "UNICO International · Software Developer Internship",
       "role": "Software Developer Intern — React.js frontend",
@@ -114,13 +114,12 @@
       "image": "images/projects/unico.jpg",
       "live": "https://unico-international.com/",
       "github": "",
-      "section": "",
-      "summary": ""
+      "summary": "Company website, built during my Software Developer internship (React.js frontend)."
     },
     {
       "id": "globalvision",
       "title": "Global Vision UAE",
-      "category": "Company",
+      "category": "Websites",
       "featured": true,
       "client": "Global Vision Business Hub, Dubai",
       "role": "Web development",
@@ -133,13 +132,12 @@
       "image": "images/projects/globalvision.jpg",
       "live": "https://globalvisionuae.com/",
       "github": "",
-      "section": "freelance",
       "summary": "Business-setup website for a Dubai company, with lead-capture forms and WhatsApp integration."
     },
     {
       "id": "giesto",
       "title": "GIESTO — Men's Fashion",
-      "category": "Client",
+      "category": "Websites",
       "featured": false,
       "client": "",
       "role": "Full-stack · Admin panel",
@@ -152,13 +150,46 @@
       "image": "images/projects/giesto.jpg",
       "live": "https://giesto.vercel.app/",
       "github": "https://github.com/rishadrafeeq/GIESTO",
-      "section": "freelance",
       "summary": "E-commerce store for a menswear brand, with an admin panel and WhatsApp ordering."
+    },
+    {
+      "id": "enroute",
+      "title": "Enroute UAE — Visa Leads",
+      "category": "Digital & Content Marketing",
+      "featured": false,
+      "client": "",
+      "role": "Lead generation",
+      "description": "Instagram lead-generation page for UAE visa services.",
+      "tags": [
+        "Instagram",
+        "Lead Gen"
+      ],
+      "image": "",
+      "live": "https://www.instagram.com/enroute_uae",
+      "github": "",
+      "summary": "Instagram lead-generation page for UAE visa services."
+    },
+    {
+      "id": "vfutures-ig",
+      "title": "VFUTURES Trade",
+      "category": "Digital & Content Marketing",
+      "featured": false,
+      "client": "",
+      "role": "Social media operations",
+      "description": "Instagram page for VFUTURES: trading education content and community updates.",
+      "tags": [
+        "Instagram",
+        "Community"
+      ],
+      "image": "",
+      "live": "https://www.instagram.com/vfutures_trade",
+      "github": "",
+      "summary": "Instagram page with trading education content and community updates."
     },
     {
       "id": "vfutures",
       "title": "VFUTURES Web Platform",
-      "category": "Web App",
+      "category": "Trading & Fintech",
       "featured": false,
       "client": "",
       "role": "Developer",
@@ -172,49 +203,12 @@
       "image": "images/projects/vfutures.jpg",
       "live": "https://vfutures.vercel.app/",
       "github": "https://github.com/rishadrafeeq/vfutures",
-      "section": "personal",
       "summary": "Trading-community web platform: journal, signals hub, academy and live prices."
-    },
-    {
-      "id": "enroute",
-      "title": "Enroute UAE — Visa Leads",
-      "category": "Operations",
-      "featured": false,
-      "client": "",
-      "role": "Lead generation",
-      "description": "Instagram lead-generation page for UAE visa services.",
-      "tags": [
-        "Instagram",
-        "Lead Gen"
-      ],
-      "image": "",
-      "live": "https://www.instagram.com/enroute_uae",
-      "github": "",
-      "section": "personal",
-      "summary": "Instagram lead-generation page for UAE visa services."
-    },
-    {
-      "id": "vfutures-ig",
-      "title": "VFUTURES Trade",
-      "category": "Operations",
-      "featured": false,
-      "client": "",
-      "role": "Social media operations",
-      "description": "Instagram page for VFUTURES: trading education content and community updates.",
-      "tags": [
-        "Instagram",
-        "Community"
-      ],
-      "image": "",
-      "live": "https://www.instagram.com/vfutures_trade",
-      "github": "",
-      "section": "personal",
-      "summary": "Instagram page with trading education content and community updates."
     },
     {
       "id": "vfutures-yt",
       "title": "VFUTURES on YouTube",
-      "category": "Operations",
+      "category": "Trading & Fintech",
       "featured": false,
       "client": "",
       "role": "Channel operations",
@@ -226,11 +220,17 @@
       "image": "",
       "live": "https://youtube.com/@vfutures",
       "github": "",
-      "section": "personal",
       "summary": "YouTube channel with live trading sessions and market breakdowns."
     }
   ],
   "experience": [
+    {
+      "period": "August 2026 – Present",
+      "title": "Freelance Work & Personal Projects",
+      "org": "Independent",
+      "location": "",
+      "description": "Websites, digital & content marketing and trading-related projects."
+    },
     {
       "period": "Apr 2026 — Aug 2026",
       "title": "Technical Support",
@@ -255,5 +255,19 @@
     "showExperience": true,
     "showGallery": true,
     "showWhatsappButton": true
-  }
+  },
+  "workCategories": [
+    {
+      "name": "Websites",
+      "description": "Company and client websites, e-commerce and web apps."
+    },
+    {
+      "name": "Digital & Content Marketing",
+      "description": "Instagram pages, content and lead generation."
+    },
+    {
+      "name": "Trading & Fintech",
+      "description": "Trading tools and market education. Not professional trading experience."
+    }
+  ]
 }

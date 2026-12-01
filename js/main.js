@@ -74,12 +74,15 @@
     const mq = words.map((w) => `<span>${esc(w)}</span>`).join("");
     $("#marquee").innerHTML = mq; $("#marquee2").innerHTML = mq;
 
-    // projects
+    // projects — grouped by work category (Websites, Digital & Content Marketing, Trading & Fintech…)
     const projects = c.projects || [];
-    const featured = projects.filter((x) => x.featured);
-    // Projects assigned to the Experience section (freelance / personal) are shown there instead of the grid.
-    const rest = projects.filter((x) => !x.featured && !x.section);
-    $("#work").style.display = featured.length ? "" : "none";
+    const catDefs = (c.workCategories || []).filter((k) => k.name);
+    const known = new Set(catDefs.map((k) => k.name));
+    if (projects.some((x) => !known.has(x.category))) catDefs.push({ name: "Other", description: "" });
+    const catsUsed = catDefs
+      .map((k) => ({ ...k, items: projects.filter((x) => (known.has(x.category) ? x.category : "Other") === k.name) }))
+      .filter((k) => k.items.length);
+    $("#work").style.display = catsUsed.length ? "" : "none";
 
     const browser = (x) => `
       <div class="browser">
@@ -87,14 +90,14 @@
         <div class="browser-view"><img src="${esc(safeUrl(x.image))}" alt="${esc(x.title)} preview" loading="lazy"></div>
       </div>`;
 
-    $("#cases").innerHTML = featured.map((x, i) => `
+    const caseRow = (x, i, total) => `
       <article class="case">
         <a class="case-media reveal reveal-img" href="${esc(safeUrl(x.live))}" target="_blank" rel="noopener" data-cursor>
           ${x.image ? browser(x) : `<div class="card-art default">${esc(x.title.slice(0, 2))}</div>`}
           <span class="view-pill">Visit<br>site ↗</span>
         </a>
         <div class="case-info reveal">
-          <span class="case-num">${String(i + 1).padStart(2, "0")} / ${String(featured.length).padStart(2, "0")}</span>
+          <span class="case-num">${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
           ${x.client ? `<div class="case-client">${esc(x.client)}</div>` : ""}
           <h3>${esc(x.title)}</h3>
           <p class="case-desc">${esc(x.description)}</p>
@@ -108,7 +111,7 @@
             ${x.github ? `<a class="btn btn-ghost" href="${esc(safeUrl(x.github))}" target="_blank" rel="noopener">GitHub</a>` : ""}
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
 
     const art = (x) => {
       const u = (x.live || "").toLowerCase();
@@ -117,31 +120,39 @@
       return `<div class="card-art default">${esc((x.title || "?").slice(0, 2))}</div>`;
     };
 
-    $("#projects").style.display = rest.length ? "" : "none";
-    $$('[data-section="projects"]').forEach((a) => (a.style.display = rest.length ? "" : "none"));
-    $("#grid").innerHTML = rest.map((x) => `
-      <article class="card reveal" data-cat="${esc(x.category)}">
+    const card = (x) => `
+      <article class="card reveal">
         ${x.image ? `<a href="${esc(safeUrl(x.live))}" target="_blank" rel="noopener">${browser(x)}</a>` : art(x)}
         <div class="card-body">
-          <div class="card-top"><span>${esc(x.category)}</span><span>${esc(x.role || "")}</span></div>
+          ${x.role ? `<div class="card-top"><span>${esc(x.role)}</span></div>` : ""}
           <h4>${esc(x.title)}</h4>
-          <p>${esc(x.description)}</p>
+          <p>${esc(x.summary || x.description)}</p>
           ${x.tags?.length ? `<div class="chips">${x.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
           <div class="card-links">
             ${x.live ? `<a href="${esc(safeUrl(x.live))}" target="_blank" rel="noopener">${/instagram|youtu/.test(x.live) ? "Visit" : "Live site"} ↗</a>` : ""}
             ${x.github ? `<a href="${esc(safeUrl(x.github))}" target="_blank" rel="noopener">GitHub ↗</a>` : ""}
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
 
-    const cats = ["All", ...new Set(rest.map((x) => x.category).filter(Boolean))];
-    $("#filters").innerHTML = cats.map((k, i) => `<button class="${i ? "" : "on"}">${esc(k)}</button>`).join("");
-    $("#filters").style.display = cats.length > 2 ? "" : "none";
-    $("#filters").onclick = (e) => {
-      const b = e.target.closest("button"); if (!b) return;
-      $$("#filters button").forEach((x) => x.classList.toggle("on", x === b));
-      $$("#grid .card").forEach((card) => card.classList.toggle("hide", b.textContent !== "All" && card.dataset.cat !== b.textContent));
-    };
+    const catId = (name) => "cat-" + String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    $("#catNav").innerHTML = catsUsed.map((k, i) =>
+      `<a href="#${catId(k.name)}" class="${i ? "" : "on"}">${esc(k.name)}<span>${k.items.length}</span></a>`).join("");
+    $("#catNav").style.display = catsUsed.length > 1 ? "" : "none";
+    $("#cats").innerHTML = catsUsed.map((k, i) => {
+      const feat = k.items.filter((x) => x.featured);
+      const others = k.items.filter((x) => !x.featured);
+      return `
+      <div class="cat" id="${catId(k.name)}">
+        <header class="cat-head reveal">
+          <span class="cat-num">${String(i + 1).padStart(2, "0")}</span>
+          <div><h3>${esc(k.name)}</h3>${k.description ? `<p>${esc(k.description)}</p>` : ""}</div>
+          <span class="cat-count">${k.items.length} ${k.items.length === 1 ? "project" : "projects"}</span>
+        </header>
+        ${feat.length ? `<div class="cases">${feat.map((x, j) => caseRow(x, j, feat.length)).join("")}</div>` : ""}
+        ${others.length ? `<div class="grid">${others.map(card).join("")}</div>` : ""}
+      </div>`;
+    }).join("");
 
     // about — word-by-word scroll highlight
     $("#aboutText").innerHTML = esc(p.about || "").split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
@@ -163,9 +174,7 @@
 
     // experience
     const work = c.experience || [];
-    const freelance = projects.filter((x) => x.section === "freelance");
-    const personal = projects.filter((x) => x.section === "personal");
-    const showExp = s.showExperience !== false && (work.length || freelance.length || personal.length);
+    const showExp = s.showExperience !== false && work.length;
     $("#experience").style.display = showExp ? "" : "none";
     $$('[data-section="experience"]').forEach((a) => (a.style.display = showExp ? "" : "none"));
 
@@ -177,25 +186,6 @@
         <p class="tl-org">${esc(x.org)}${x.location ? ` · ${esc(x.location)}` : ""}</p>
         ${x.description ? `<p class="tl-desc">${esc(x.description.split("\n")[0])}</p>` : ""}
       </li>`).join("");
-
-    const mini = (x) => {
-      const url = esc(safeUrl(x.live || x.github));
-      const media = x.image
-        ? `<div class="mini-img"><img src="${esc(safeUrl(x.image))}" alt="${esc(x.title)} preview" loading="lazy"></div>`
-        : `<div class="mini-img">${art(x)}</div>`;
-      return `
-      <a class="mini reveal" href="${url}" target="_blank" rel="noopener">
-        ${media}
-        <div class="mini-body">
-          <div class="mini-top"><h4>${esc(x.title)}</h4><span class="mini-arrow" aria-hidden="true">↗</span></div>
-          <p>${esc(x.summary || x.description)}</p>
-        </div>
-      </a>`;
-    };
-    // Freelance work and personal projects are shown together as one entry.
-    const combined = [...freelance, ...personal];
-    $("#xpProjects").style.display = combined.length ? "" : "none";
-    $("#projectList").innerHTML = combined.map(mini).join("");
 
     // gallery
     const gal = (c.gallery || []).filter((g) => g.src);
@@ -291,6 +281,15 @@
     }
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+
+    // highlight the work category currently in view
+    const catLinks = $$("#catNav a");
+    if (catLinks.length) {
+      const cio = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) catLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+      }), { rootMargin: "-40% 0px -55% 0px" });
+      $$(".cat").forEach((el) => cio.observe(el));
+    }
 
     // mobile menu
     $("#menuBtn").onclick = () => document.body.classList.toggle("menu-open");

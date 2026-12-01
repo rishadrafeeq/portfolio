@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
   <div id="loader"><span><i data-initial-1>R</i><i data-initial-2>R</i></span></div>
@@ -26,7 +26,6 @@
       <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
       <nav class="nav-links" id="navLinks">
         <a href="#work">Work</a>
-        <a href="#projects" data-section="projects">Projects</a>
         <a href="#about">About</a>
         <a href="#experience" data-section="experience">Experience</a>
         <a href="#contact" class="cta">Let's talk</a>
@@ -57,31 +56,18 @@
 
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div><div class="marquee-track" id="marquee2"></div></div>
 
-    <!-- FEATURED COMPANY WORK -->
+    <!-- WORK, grouped by type -->
     <section id="work">
       <div class="container">
         <div class="sec-head">
           <div>
             <div class="eyebrow">Selected work</div>
-            <h2 class="sec-title split"><span class="line"><span>Company</span></span><span class="line"><span><span class="serif">projects</span></span></span></h2>
+            <h2 class="sec-title split"><span class="line"><span>What I've</span></span><span class="line"><span><span class="serif">worked on</span></span></span></h2>
           </div>
-          <p class="reveal">Production websites I worked on for real businesses.</p>
+          <p class="reveal">Grouped by the kind of work: websites, digital &amp; content marketing, and trading.</p>
         </div>
-        <div class="cases" id="cases"></div>
-      </div>
-    </section>
-
-    <!-- ALL PROJECTS -->
-    <section id="projects" style="padding-top:0">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <div class="eyebrow">More work</div>
-            <h2 class="sec-title split"><span class="line"><span>Products &amp;</span></span><span class="line"><span><span class="serif">experiments</span></span></span></h2>
-          </div>
-        </div>
-        <div class="filters reveal" id="filters"></div>
-        <div class="grid" id="grid"></div>
+        <nav class="cat-nav reveal" id="catNav" aria-label="Work categories"></nav>
+        <div class="cats" id="cats"></div>
       </div>
     </section>
 
@@ -126,10 +112,6 @@
             <div class="xp-label reveal"><span class="xp-num">01</span><h3>Work experience</h3></div>
             <ol class="timeline" id="expList"></ol>
           </div>
-          <div class="xp-block" id="xpProjects">
-            <div class="xp-label reveal"><span class="xp-num">02</span><h3>Freelance Work &amp; Personal Projects</h3><p><span class="tl-period">August 2026 – Present</span></p></div>
-            <div class="mini-grid" id="projectList"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -168,6 +150,6 @@
 
   <div class="lightbox" id="lightbox"><img alt=""></div>
   <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" hidden></a>
-  <script src="js/main.js?v=7"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>

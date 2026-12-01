@@ -47,12 +47,15 @@
   function normalize(c) {
     c = c && typeof c === "object" ? c : {};
     c.profile = Object.assign({ name: "", initials: "", rolesPrefix: "Focused on", roles: [], headline: "", about: "", location: "", available: true, availableText: "", photo: "", aboutPhoto: "", email: "", whatsapp: "", resume: "" }, c.profile);
-    ["stats", "socials", "skills", "projects", "experience", "gallery"].forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
+    ["stats", "socials", "skills", "projects", "experience", "gallery", "workCategories"].forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
     c.settings = Object.assign({ accent: "#c8ff3d", seoTitle: "", seoDescription: "", showSkills: true, showExperience: true, showGallery: true, showWhatsappButton: true }, c.settings);
     if (!Array.isArray(c.skillGroups)) {
       c.skillGroups = c.skills.length ? [{ title: "Skills", note: "", items: c.skills.map((k) => k.name).filter(Boolean) }] : [];
     }
     delete c.skills; // replaced by skillGroups
+    if (!c.workCategories.length) c.workCategories = [
+      { name: "Websites", description: "" }, { name: "Digital & Content Marketing", description: "" }, { name: "Trading & Fintech", description: "" }];
+    c.projects.forEach((p) => delete p.section); // old Experience grouping, no longer used
     c.skillGroups.forEach((g) => { if (!Array.isArray(g.items)) g.items = []; });
     c.projects.forEach((p) => { if (!p.id) p.id = slug(p.title) + "-" + Math.random().toString(36).slice(2, 6); if (!Array.isArray(p.tags)) p.tags = []; });
     return c;
@@ -151,6 +154,11 @@
 
   /* ---------------- generic lists ---------------- */
   const LISTS = {
+    workCategories: {
+      blank: () => ({ name: "", description: "" }),
+      row: (x) => `<input data-k="name" value="${esc(x.name)}" placeholder="Category name, e.g. Websites">
+        <input data-k="description" value="${esc(x.description)}" placeholder="Short description (optional)">`,
+    },
     stats: {
       blank: () => ({ value: 0, suffix: "+", label: "" }),
       row: (x) => `<input type="number" data-k="value" value="${esc(x.value)}" placeholder="10">
@@ -192,6 +200,11 @@
       const row = e.target.closest("[data-i]"), k = e.target.dataset.k;
       if (!row || !k) return;
       const item = state.c[key][+row.dataset.i];
+      if (key === "workCategories" && k === "name") {
+        // keep projects attached when a category is renamed
+        state.c.projects.forEach((p) => { if (p.category === item.name) p.category = e.target.value; });
+        renderProjects();
+      }
       item[k] = e.target.type === "number" || e.target.type === "range" ? Number(e.target.value) : e.target.value;
       if (e.target.type === "range") $(".num", row).textContent = e.target.value + "%";
       changed();
@@ -265,7 +278,6 @@
     const cat = $("#projFilter").value;
     const cats = [...new Set(state.c.projects.map((p) => p.category).filter(Boolean))];
     $("#projFilter").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("");
-    $("#catList").innerHTML = [...new Set([...cats, "Company", "Client", "My Product", "Social"])].map((c) => `<option value="${esc(c)}">`).join("");
     $("#projCount").textContent = state.c.projects.length;
 
     const list = state.c.projects.map((p, i) => ({ p, i })).filter(({ p }) =>
@@ -276,7 +288,7 @@
       return `<div class="proj" data-i="${i}">
         <div class="pthumb" style="${src ? `background-image:url('${esc(src)}')` : ""}">${src ? "" : esc((p.title || "?").slice(0, 2))}</div>
         <div>
-          <h4>${esc(p.title || "Untitled")} ${p.featured ? '<span class="pill feat">★ Featured</span>' : ""} ${p.category ? `<span class="pill">${esc(p.category)}</span>` : ""} ${p.section ? `<span class="pill sec">Experience · ${p.section === "freelance" ? "Freelance" : "Personal"}</span>` : ""}</h4>
+          <h4>${esc(p.title || "Untitled")} ${p.featured ? '<span class="pill feat">★ Featured</span>' : ""} ${p.category ? `<span class="pill">${esc(p.category)}</span>` : ""}</h4>
           <p>${esc(p.description || "No description")}</p>
         </div>
         <div class="acts">
@@ -308,11 +320,14 @@
   function openProject(i) {
     state.editIndex = i;
     state.editing = i >= 0 ? structuredClone(state.c.projects[i]) :
-      { id: "", title: "", category: "", featured: false, section: "", summary: "", client: "", role: "", description: "", tags: [], image: "", live: "", github: "" };
+      { id: "", title: "", category: "", featured: false, summary: "", client: "", role: "", description: "", tags: [], image: "", live: "", github: "" };
     $("#drawerTitle").textContent = i >= 0 ? "Edit project" : "New project";
     $("#projDelete").style.visibility = i >= 0 ? "visible" : "hidden";
     const f = $("#projForm");
-    ["title", "category", "section", "summary", "client", "role", "description", "live", "github"].forEach((k) => (f.elements[k].value = state.editing[k] || ""));
+    const names = [...new Set([...state.c.workCategories.map((k) => k.name).filter(Boolean), state.editing.category].filter(Boolean))];
+    if (!state.editing.category) state.editing.category = names[0] || "";
+    $("#catSelect").innerHTML = names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    ["title", "category", "summary", "client", "role", "description", "live", "github"].forEach((k) => (f.elements[k].value = state.editing[k] || ""));
     f.elements.tags.value = (state.editing.tags || []).join(", ");
     f.elements.featured.checked = !!state.editing.featured;
     renderImageField($('#drawer [data-image]'));
@@ -330,7 +345,7 @@
     const title = f.elements.title.value.trim();
     if (!title) { f.elements.title.focus(); return toast("Please give the project a title.", true); }
     const p = state.editing;
-    ["title", "category", "section", "summary", "client", "role", "description", "live", "github"].forEach((k) => (p[k] = f.elements[k].value.trim()));
+    ["title", "category", "summary", "client", "role", "description", "live", "github"].forEach((k) => (p[k] = f.elements[k].value.trim()));
     p.tags = f.elements.tags.value.split(",").map((t) => t.trim()).filter(Boolean);
     p.featured = f.elements.featured.checked;
     for (const k of ["live", "github"]) if (p[k] && !/^https?:\/\//i.test(p[k])) p[k] = "https://" + p[k];
