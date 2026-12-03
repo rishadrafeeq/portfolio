@@ -4,12 +4,13 @@
     "initials": "RR",
     "rolesPrefix": "Focused on",
     "roles": [
-      "React.js & frontend development",
+      "full-stack web development",
+      "web applications & admin dashboards",
       "financial markets & fintech",
       "leading activities at VFUTURES & Enroute UAE"
     ],
-    "headline": "Software developer with hands-on React.js experience and a working knowledge of financial markets.",
-    "about": "I'm a software developer focused on React.js and frontend development. I worked as a Software Developer Intern at UNICO International (July – December 2025), building the company website in React.js, and in technical support at Quod Soft India, Kochi (April – August 2026). I have a working knowledge of financial markets, trading fundamentals and fintech concepts, and I manage and lead activities across VFUTURES and Enroute UAE, coordinating operations, social media and lead generation.",
+    "headline": "Software developer building full-stack web applications, with a working knowledge of financial markets.",
+    "about": "I'm a software developer who builds full-stack web applications: responsive frontends, backend logic, databases and admin dashboards. I worked as a Software Developer Intern at UNICO International (July – December 2025), building the company website in React.js, and in technical support at Quod Soft India, Kochi (April – August 2026). I have a working knowledge of financial markets, trading fundamentals and fintech concepts, and I manage and lead activities across VFUTURES and Enroute UAE, coordinating operations, social media and lead generation.",
     "location": "India",
     "available": true,
     "availableText": "Open to software development roles",
@@ -249,8 +250,8 @@
   "gallery": [],
   "settings": {
     "accent": "#c8ff3d",
-    "seoTitle": "Rishad Rafeeq — Software Developer (React.js)",
-    "seoDescription": "Portfolio of Rishad Rafeeq: software developer with React.js experience, financial-markets knowledge, and operations leadership at VFUTURES and Enroute UAE.",
+    "seoTitle": "Rishad Rafeeq — Software Developer",
+    "seoDescription": "Portfolio of Rishad Rafeeq: software developer building full-stack web applications, with financial-markets knowledge and operations leadership at VFUTURES and Enroute UAE.",
     "showSkills": true,
     "showExperience": true,
     "showGallery": true,

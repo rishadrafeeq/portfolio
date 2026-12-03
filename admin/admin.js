@@ -8,10 +8,13 @@
 
   const DRAFT_KEY = "portfolio-draft";
   const DRAFT_TIME = "portfolio-draft-time";
+  const DRAFT_BASE = "portfolio-draft-base"; // the published content the draft was started from
   const GH_KEY = "portfolio-gh";
   const ACCENTS = ["#c8ff3d", "#7c5cff", "#00d4ff", "#ff5c35", "#ff4fa3", "#ffd23f", "#2fe6a6", "#f4f4f1"];
 
-  const state = { c: null, base: "", editing: null, editIndex: -1 };
+  // base = last loaded/published content (for the "unpublished changes" status)
+  // mergeBase = the content these edits started from (for merging with newer content on GitHub)
+  const state = { c: null, base: "", mergeBase: "", editing: null, editIndex: -1 };
   const imgCache = new Map(); // published path -> dataURL (until Vercel redeploys)
 
   const store = {
@@ -72,11 +75,31 @@
   }
   function saveDraft() {
     const json = JSON.stringify(state.c);
-    if (json === state.base) { store.del(DRAFT_KEY); store.del(DRAFT_TIME); return true; }
-    const ok = store.set(DRAFT_KEY, json) && store.set(DRAFT_TIME, new Date().toISOString());
+    if (json === state.base) { clearDraft(); return true; }
+    const ok = store.set(DRAFT_KEY, json) && store.set(DRAFT_TIME, new Date().toISOString()) && store.set(DRAFT_BASE, state.mergeBase);
     if (!ok) toast("Browser storage is full — publish soon so you don't lose changes (large images use a lot of space).", true, 7000);
     return ok;
   }
+  function clearDraft() { store.del(DRAFT_KEY); store.del(DRAFT_TIME); store.del(DRAFT_BASE); }
+
+  /* 3-way merge: keep what you changed in the admin, and keep anything changed on GitHub
+     in the meantime (e.g. text updated in the code). If both changed the same field, the admin wins. */
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  function merge3(base, mine, theirs) {
+    if (same(mine, base)) return structuredClone(theirs);
+    if (same(theirs, base) || same(theirs, mine)) return structuredClone(mine);
+    if (isObj(base) && isObj(mine) && isObj(theirs)) {
+      const out = {};
+      for (const k of new Set([...Object.keys(base), ...Object.keys(mine), ...Object.keys(theirs)])) {
+        const v = merge3(base[k], mine[k], theirs[k]);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    return structuredClone(mine);
+  }
+
   function setStatus(kind, text) {
     const s = $("#status");
     s.className = "status " + (kind === "ok" ? "" : kind);
@@ -445,6 +468,7 @@
   $("#previewBtn").onclick = () => {
     if (!store.set(DRAFT_KEY, JSON.stringify(state.c))) return toast("Not enough browser storage to preview — publish or remove some images.", true);
     store.set(DRAFT_TIME, new Date().toISOString());
+    store.set(DRAFT_BASE, state.mergeBase);
     window.open("../?preview=1", "_blank");
   };
   function download() {
@@ -487,9 +511,16 @@
   const utf8b64 = (str) => b64encode(new TextEncoder().encode(str));
   const b64utf8 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
-  async function ghReadContent(gh) {
-    const f = await api(gh, `/repos/${gh.owner}/${gh.repo}/contents/${prefix(gh)}content.json?ref=${encodeURIComponent(gh.branch)}`);
+  async function ghReadContent(gh, ref = gh.branch) {
+    const f = await api(gh, `/repos/${gh.owner}/${gh.repo}/contents/${prefix(gh)}content.json?ref=${encodeURIComponent(ref)}`);
     return JSON.parse(b64utf8(f.content));
+  }
+
+  // content.json as it was on GitHub at a given time (used for drafts saved before merge support existed)
+  async function ghContentAt(gh, iso) {
+    const path = encodeURIComponent(prefix(gh) + "content.json");
+    const list = await api(gh, `/repos/${gh.owner}/${gh.repo}/commits?sha=${encodeURIComponent(gh.branch)}&path=${path}&until=${encodeURIComponent(iso)}&per_page=1`);
+    return list.length ? ghReadContent(gh, list[0].sha) : null;
   }
 
   function fillGhForm() {
@@ -533,7 +564,14 @@
     setStatus("busy", "Publishing…");
     try {
       const pre = prefix(gh);
-      const out = structuredClone(state.c);
+      const R = `/repos/${gh.owner}/${gh.repo}`;
+      const ref = await api(gh, `${R}/git/ref/heads/${encodeURIComponent(gh.branch)}`);
+
+      // Merge with the latest content on GitHub so changes made elsewhere aren't overwritten.
+      let latest = null;
+      try { latest = normalize(await ghReadContent(gh, ref.object.sha)); } catch (err) { if (err.status !== 404) throw err; }
+      const base = normalize(JSON.parse(state.mergeBase || state.base));
+      const out = latest ? merge3(base, normalize(structuredClone(state.c)), latest) : structuredClone(state.c);
       const files = [];
       const stamp = Date.now().toString(36);
       let n = 0;
@@ -554,8 +592,6 @@
       const json = JSON.stringify(out, null, 2) + "\n";
       files.push({ path: pre + "content.json", b64: utf8b64(json) });
 
-      const R = `/repos/${gh.owner}/${gh.repo}`;
-      const ref = await api(gh, `${R}/git/ref/heads/${encodeURIComponent(gh.branch)}`);
       const head = await api(gh, `${R}/git/commits/${ref.object.sha}`);
       const tree = [];
       for (const [i, f] of files.entries()) {
@@ -569,8 +605,8 @@
       await api(gh, `${R}/git/refs/heads/${encodeURIComponent(gh.branch)}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
 
       state.c = out;
-      state.base = JSON.stringify(out);
-      store.del(DRAFT_KEY); store.del(DRAFT_TIME);
+      state.base = state.mergeBase = JSON.stringify(out);
+      clearDraft();
       renderAll(); changed();
       toast("🚀 Published! Your live site will update in about a minute.", false, 6000);
     } catch (err) {
@@ -605,19 +641,28 @@
       catch { toast("Could not load content.json — starting with an empty portfolio.", true); c = {}; }
     }
     state.c = normalize(c);
-    state.base = JSON.stringify(state.c);
+    state.base = state.mergeBase = JSON.stringify(state.c);
 
     const draft = store.get(DRAFT_KEY);
     if (draft && draft !== state.base) {
       const t = store.get(DRAFT_TIME);
       $("#draftTime").textContent = t ? new Date(t).toLocaleString() : "earlier";
       $("#draftBanner").hidden = false;
-      $("#restoreDraft").onclick = () => {
-        try { state.c = normalize(JSON.parse(draft)); renderAll(); changed(); toast("Draft restored."); }
-        catch { toast("Draft was corrupted.", true); }
+      $("#restoreDraft").onclick = async () => {
         $("#draftBanner").hidden = true;
+        try {
+          // Work out what the draft was based on, so publishing merges instead of overwriting newer content.
+          let draftBase = store.get(DRAFT_BASE);
+          if (!draftBase && gh.token && t) {
+            try { const old = await ghContentAt(gh, t); if (old) draftBase = JSON.stringify(normalize(old)); } catch (err) { console.warn(err); }
+          }
+          state.c = normalize(JSON.parse(draft));
+          state.mergeBase = draftBase || state.base;
+          renderAll(); changed();
+          toast(draftBase ? "Draft restored. Publishing will merge it with the latest content." : "Draft restored. Check the text fields before publishing.");
+        } catch { toast("Draft was corrupted.", true); }
       };
-      $("#discardDraft").onclick = () => { store.del(DRAFT_KEY); store.del(DRAFT_TIME); $("#draftBanner").hidden = true; };
+      $("#discardDraft").onclick = () => { clearDraft(); $("#draftBanner").hidden = true; };
     }
 
     renderAll();

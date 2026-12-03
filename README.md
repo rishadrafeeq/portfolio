@@ -3,7 +3,7 @@
 **Live:** https://rishadrafeeq.vercel.app
 
 A fast, animated personal portfolio with a **built-in admin panel**, so I can add projects, photos and skills without touching code.
-It presents my software development work (React.js / frontend), my financial-markets knowledge, and my leadership & operations work at VFUTURES and Enroute UAE.
+It presents my software development work (full-stack web applications), my financial-markets knowledge, and my leadership & operations work at VFUTURES and Enroute UAE.
 Changes made in the admin panel are committed straight to this GitHub repo, and Vercel redeploys the site automatically.
 
 ![Portfolio home](docs/screenshots/home.jpg)
