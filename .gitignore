@@ -18,3 +18,6 @@ dist/
 Thumbs.db
 desktop.ini
 *.log
+
+# original photo files (only the processed versions are published)
+images/me/WhatsApp*
